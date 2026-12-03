@@ -72,7 +72,7 @@ test('answers state, then launches, shows and types the command', async () => {
   assert.deepEqual(h.callsOf('agent.launch'), [{ workspaceId: 'w1', agent: 'claude' }])
   assert.deepEqual(h.callsOf('terminal.focus'), [{ terminalId: 't1' }])
   assert.deepEqual(h.callsOf('terminal.sendText'), [
-    { terminalId: 't1', text: '/openspec-apply-change add-auth', enter: true }
+    { terminalId: 't1', text: '/execute-phase add-auth', enter: true }
   ])
   const order = h.calls.map((c) => c.method).filter((m) => m.startsWith('agent.') || m.startsWith('terminal.'))
   assert.deepEqual([order[0], order[1], order[order.length - 1]], ['agent.launch', 'terminal.focus', 'terminal.sendText'])
@@ -157,15 +157,15 @@ test('reports no-openspec for a bare folder and inits it', async () => {
 })
 
 test('builds skill prompts by default and opsx prompts on request', () => {
-  assert.equal(main.promptFor('propose', undefined, 'skill'), '/openspec-propose')
-  assert.equal(main.promptFor('apply', 'a', 'skill'), '/openspec-apply-change a')
-  assert.equal(main.promptFor('verify', 'a', 'skill'), '/openspec-verify-change a')
+  assert.equal(main.promptFor('propose', undefined, 'skill'), '/propose-change')
+  assert.equal(main.promptFor('apply', 'a', 'skill'), '/execute-phase a')
+  assert.equal(main.promptFor('verify', 'a', 'skill'), '/close-change a')
   assert.equal(main.promptFor('archive', 'a', 'skill'), '/openspec-archive-change a')
   assert.equal(main.promptFor('apply', 'a', 'opsx'), '/opsx:apply a')
   assert.equal(main.promptFor('propose', undefined, 'opsx'), '/opsx:propose')
-  assert.equal(main.promptFor('explore', 'idea', 'skill'), '/openspec-explore idea')
+  assert.equal(main.promptFor('explore', 'idea', 'skill'), '/grill-with-docs idea')
   assert.equal(main.promptFor('explore', 'idea', 'opsx'), '/opsx:explore idea')
-  assert.equal(main.promptFor('explore', '  ', 'skill'), '/openspec-explore')
+  assert.equal(main.promptFor('explore', '  ', 'skill'), '/grill-with-docs')
   assert.equal(main.commandStyleOf(undefined), 'skill')
   assert.equal(main.commandStyleOf('bogus'), 'skill')
   assert.equal(main.commandStyleOf('opsx'), 'opsx')
@@ -184,7 +184,7 @@ test('explores with the form description and the chosen agent', async () => {
   const worker = await mountWorker(main, { host: h })
   await worker.request('openspec.launch', { step: 'explore', description: 'add dark\nmode', agent: 'codex' })
   assert.deepEqual(h.callsOf('agent.launch'), [{ workspaceId: 'w1', agent: 'codex' }])
-  assert.deepEqual(sent(h), ['/openspec-explore add dark mode'])
+  assert.deepEqual(sent(h), ['/grill-with-docs add dark mode'])
   await worker.deactivate()
 })
 
@@ -192,7 +192,7 @@ test('sends anyway and logs when the agent never looks ready', async () => {
   const h = host(fixture(), { agent: 'claude' }, { 'terminal.read': { lines: ['Starting…'], truncated: false } })
   const worker = await mountWorker(main, { host: h })
   await worker.request('openspec.launch', { step: 'propose', description: 'x' })
-  assert.deepEqual(sent(h), ['/openspec-propose x'])
+  assert.deepEqual(sent(h), ['/propose-change x'])
   assert.ok(worker.logs.some((l) => /did not look ready/.test(l)))
   await worker.deactivate()
 })
@@ -205,7 +205,7 @@ test('a focus failure does not stop the launch', async () => {
   })
   const worker = await mountWorker(main, { host: h })
   await worker.request('openspec.launch', { step: 'apply', change: 'add-auth' })
-  assert.deepEqual(sent(h), ['/openspec-apply-change add-auth'])
+  assert.deepEqual(sent(h), ['/execute-phase add-auth'])
   await worker.deactivate()
 })
 
@@ -238,7 +238,7 @@ test('switches the Claude model before sending the command', async () => {
   const h = host(fixture())
   const worker = await mountWorker(main, { host: h })
   await worker.request('openspec.launch', { step: 'explore', description: 'add dark mode', agent: 'claude', model: 'sonnet' })
-  assert.deepEqual(sent(h), ['/model sonnet', '/openspec-explore add dark mode'])
+  assert.deepEqual(sent(h), ['/model sonnet', '/grill-with-docs add dark mode'])
   await worker.deactivate()
 })
 
@@ -250,10 +250,10 @@ test('sends no /model for the default, other agents, bad values or Apply', async
   await worker.request('openspec.launch', { step: 'propose', description: 'c', agent: 'claude', model: 'gpt-5; rm -rf' })
   await worker.request('openspec.launch', { step: 'apply', change: 'add-auth', agent: 'claude', model: 'opus' })
   assert.deepEqual(sent(h), [
-    '/openspec-explore a',
-    '/openspec-explore b',
-    '/openspec-propose c',
-    '/openspec-apply-change add-auth'
+    '/grill-with-docs a',
+    '/grill-with-docs b',
+    '/propose-change c',
+    '/execute-phase add-auth'
   ])
   assert.equal(main.modelCommand('claude', 'haiku'), '/model haiku')
   assert.equal(main.modelCommand('claude', ''), null)
@@ -408,7 +408,7 @@ test('switches and unlinks a store-linked workspace', async () => {
 })
 
 test('board: explore a change sends its name in both command styles', async () => {
-  for (const [style, want] of [['skill', '/openspec-explore add-auth'], ['opsx', '/opsx:explore add-auth']] as const) {
+  for (const [style, want] of [['skill', '/grill-with-docs add-auth'], ['opsx', '/opsx:explore add-auth']] as const) {
     const h = host(fixture(), { agent: 'claude', commandStyle: style })
     const worker = await mountWorker(main, { host: h })
     await worker.request('openspec.launch', { step: 'explore', change: 'add-auth' })

@@ -447,7 +447,7 @@ function NewChangeForm() {
       {err ? <Callout tone="danger">{err}</Callout> : null}
       <Row gap="xs">
         <Button variant="solid" tone="accent" icon="search" disabled={empty || busy} onPress={() => startFromForm('explore')}>
-          Explore
+          Grill
         </Button>
         <Button variant="outline" disabled={empty || busy} onPress={() => startFromForm('propose')}>
           Propose
@@ -691,7 +691,7 @@ function ChangesTab(props: { changes: ChangeInfo[]; shared?: ChangeInfo[] }) {
           <Text>{current.name}</Text>
           <Row gap="xs">
             <Button variant="solid" tone="accent" icon="play" onPress={() => run('apply', current.name)}>
-              Apply
+              Execute phase
             </Button>
             {isReady(current) ? (
               <Button variant="outline" tone="success" icon="check" onPress={() => run('archive', current.name)}>
@@ -699,14 +699,14 @@ function ChangesTab(props: { changes: ChangeInfo[]; shared?: ChangeInfo[] }) {
               </Button>
             ) : (
               <Button variant="outline" onPress={() => run('verify', current.name)}>
-                Verify
+                Close
               </Button>
             )}
           </Row>
         </Box>
       ) : visible.length ? (
         <Text muted size="xs">
-          Select a change to apply or verify it.
+          Select a change to execute a phase or close it.
         </Text>
       ) : null}
     </Stack>

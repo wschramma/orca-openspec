@@ -4,7 +4,7 @@
   "name": "OpenSpec",
   "version": "1.1.2",
   "license": "Apache-2.0",
-  "description": "OpenSpec in Orca: see a workspace's changes and specs (local or in a shared store), open a Kanban board, and start agents to explore, propose, apply, verify and archive changes.",
+  "description": "OpenSpec in Orca: see a workspace's changes and specs (local or in a shared store), open a Kanban board, and start agents to grill, propose, execute phases, close and archive changes.",
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",
@@ -50,8 +50,8 @@
     ],
     "commands": [
       { "id": "openspec.propose", "title": "OpenSpec: New change", "when": "workspace" },
-      { "id": "openspec.apply", "title": "OpenSpec: Apply change", "when": "workspace" },
-      { "id": "openspec.verify", "title": "OpenSpec: Verify change", "when": "workspace" },
+      { "id": "openspec.apply", "title": "OpenSpec: Execute phase", "when": "workspace" },
+      { "id": "openspec.verify", "title": "OpenSpec: Close change", "when": "workspace" },
       { "id": "openspec.archive", "title": "OpenSpec: Archive change", "when": "workspace" },
       { "id": "openspec.refresh", "title": "OpenSpec: Refresh panel", "when": "workspace" },
       { "id": "openspec.openBoard", "title": "OpenSpec: Open board", "when": "workspace" }
@@ -81,7 +81,7 @@
         "type": "string",
         "default": "skill",
         "enum": ["skill", "opsx"],
-        "enumLabels": ["Skill commands (/openspec-apply-change …)", "OPSX commands (/opsx:apply …)"]
+        "enumLabels": ["Skill commands (/execute-phase …)", "OPSX commands (/opsx:apply …)"]
       }
     ]
   },

@@ -128,13 +128,21 @@ export async function readState(orca: OrcaWorkerApi): Promise<OpenSpecState> {
 
 export type CommandStyle = 'skill' | 'opsx'
 
-/** OpenSpec skill command names, as `openspec init` installs them for Claude Code. */
+/** Skill command names of the user's own pipeline skills (`/grill-with-docs`, `/propose-change`, …). */
 const SKILLS: Record<OpsxStep, string> = {
-  explore: 'openspec-explore',
-  propose: 'openspec-propose',
-  apply: 'openspec-apply-change',
-  verify: 'openspec-verify-change',
+  explore: 'grill-with-docs',
+  propose: 'propose-change',
+  apply: 'execute-phase',
+  verify: 'close-change',
   archive: 'openspec-archive-change'
+}
+
+const STEP_LABELS: Record<OpsxStep, string> = {
+  explore: 'Grill',
+  propose: 'Propose',
+  apply: 'Execute phase',
+  verify: 'Close',
+  archive: 'Archive'
 }
 
 export function commandStyleOf(value: unknown): CommandStyle {
@@ -452,7 +460,7 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   orca.commands.register('openspec.propose', async () => {
     orca.panels.post('openspec.showForm', {})
-    const message = 'Describe the change in the OpenSpec panel, then press Explore or Propose.'
+    const message = 'Describe the change in the OpenSpec panel, then press Grill or Propose.'
     await orca.host.call('notifications.show', { title: 'OpenSpec', body: message })
     return message
   })
@@ -475,7 +483,7 @@ export default function activate(orca: OrcaWorkerApi): void {
         return message
       }
       await launch(step, change)
-      return `Started ${step} for ${change}`
+      return `Started ${STEP_LABELS[step]} for ${change}`
     })
   }
   orca.commands.register('openspec.refresh', async () => {

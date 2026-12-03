@@ -220,7 +220,7 @@ const refreshBtn = el('button', { class: 'btn', 'aria-label': 'Refresh' }, '↻ 
 const header = el('header', {}, titleBtn, modeBox, el('div', { class: 'spacer' }), search, newBtn, specsBtn, refreshBtn)
 
 const formText = el('textarea', { placeholder: 'Describe the change…', 'aria-label': 'Describe the change' })
-const exploreBtn = el('button', { class: 'btn primary' }, 'Explore')
+const exploreBtn = el('button', { class: 'btn primary' }, 'Grill')
 const proposeBtn = el('button', { class: 'btn' }, 'Propose')
 const cancelBtn = el('button', { class: 'btn' }, 'Cancel')
 const form = el('div', { class: 'form' }, formText, el('div', { class: 'actions' }, exploreBtn, proposeBtn, cancelBtn))
@@ -366,8 +366,8 @@ function quickActions(c: ChangeInfo): HTMLElement | null {
     status === 'Ready to archive'
       ? [button('Archive', 'btn sm', () => void confirmArchive(c))]
       : status === 'In progress'
-        ? [button('▶ Apply', 'btn primary sm', () => void launch('apply', c.name)), button('Verify', 'btn sm', () => void launch('verify', c.name))]
-        : [button('▶ Apply', 'btn primary sm', () => void launch('apply', c.name))]
+        ? [button('▶ Execute phase', 'btn primary sm', () => void launch('apply', c.name)), button('Close', 'btn sm', () => void launch('verify', c.name))]
+        : [button('▶ Execute phase', 'btn primary sm', () => void launch('apply', c.name))]
   return el('div', { class: 'quick' }, ...items)
 }
 
@@ -599,9 +599,9 @@ async function openChange(folder: string, isArchived: boolean, tab: string | nul
     actions.append(button('Open in editor ↗', 'btn', editCurrent))
   } else {
     actions.append(
-      button('▶ Apply', 'btn primary', () => void launch('apply', c.name)),
-      button('Verify', 'btn', () => void launch('verify', c.name)),
-      button('Explore', 'btn', () => void launch('explore', c.name)),
+      button('▶ Execute phase', 'btn primary', () => void launch('apply', c.name)),
+      button('Close', 'btn', () => void launch('verify', c.name)),
+      button('Grill', 'btn', () => void launch('explore', c.name)),
       el('span', { class: 'sep' }),
       button('Open in editor ↗', 'btn ghost', editCurrent),
       button('Archive', 'btn ghost', () => void confirmArchive(c))

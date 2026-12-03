@@ -108,17 +108,17 @@ test('filters changes by chip and by name', async () => {
   await view.unmount()
 })
 
-test('action bar: Apply and Verify, Archive only when ready', async () => {
+test('action bar: Execute phase and Close, Archive only when ready', async () => {
   const { host, launches } = setupHost()
   const view = await mount(panel, { host })
   await view.press({ label: 'add-auth' })
-  assert.ok(view.find({ text: 'Verify' }))
+  assert.ok(view.find({ text: 'Close' }))
   assert.equal(view.find({ text: 'Archive' }), null)
-  await view.press({ text: 'Apply' })
-  await view.press({ text: 'Verify' })
+  await view.press({ text: 'Execute phase' })
+  await view.press({ text: 'Close' })
 
   await view.press({ label: 'billing-export' })
-  assert.equal(view.find({ text: 'Verify' }), null)
+  assert.equal(view.find({ text: 'Close' }), null)
   await view.press({ text: 'Archive' })
   assert.deepEqual(launches, [
     { step: 'apply', change: 'add-auth' },
@@ -215,19 +215,19 @@ test('Clear filters resets the chip and the name filter', async () => {
   await view.unmount()
 })
 
-test('New change opens a form; Explore sends the description and agent', async () => {
+test('New change opens a form; Grill sends the description and agent', async () => {
   const { host, launches } = setupHost()
   const view = await mount(panel, { host })
   await view.press({ label: 'New change' })
   assert.equal(launches.length, 0)
   assert.ok(view.find({ label: 'Describe the change' }))
-  assert.equal(view.find({ text: 'Explore' })?.disabled, true)
+  assert.equal(view.find({ text: 'Grill' })?.disabled, true)
   assert.equal(view.find({ text: 'Propose' })?.disabled, true)
 
   await view.type({ label: 'Describe the change' }, 'add dark mode')
   await view.select({ label: 'Agent' }, 'codex')
-  assert.equal(view.find({ text: 'Explore' })?.disabled, false)
-  await view.press({ text: 'Explore' })
+  assert.equal(view.find({ text: 'Grill' })?.disabled, false)
+  await view.press({ text: 'Grill' })
   assert.deepEqual(launches, [{ step: 'explore', description: 'add dark mode', agent: 'codex' }])
   assert.equal(view.find({ label: 'Describe the change' }), null)
   assert.deepEqual(view.errors, [])
@@ -260,7 +260,7 @@ test('a failed launch keeps the form open with the error', async () => {
   const view = await mount(panel, { host })
   await view.press({ label: 'New change' })
   await view.type({ label: 'Describe the change' }, 'x')
-  await view.press({ text: 'Explore' })
+  await view.press({ text: 'Grill' })
   assert.ok(view.find({ label: 'Describe the change' }))
   assert.ok(view.find({ text: /agent not installed/ }))
   await view.unmount()
@@ -274,7 +274,7 @@ test('the palette command opens the form', async () => {
   await view.unmount()
 })
 
-test('Model picker shows only for claude and is sent with Explore', async () => {
+test('Model picker shows only for claude and is sent with Grill', async () => {
   const { host, launches } = setupHost()
   const view = await mount(panel, { host })
   await view.press({ label: 'New change' })
@@ -285,7 +285,7 @@ test('Model picker shows only for claude and is sent with Explore', async () => 
   await view.select({ label: 'Agent' }, 'claude')
   await view.select({ label: 'Model' }, 'sonnet')
   await view.type({ label: 'Describe the change' }, 'add dark mode')
-  await view.press({ text: 'Explore' })
+  await view.press({ text: 'Grill' })
   assert.deepEqual(launches, [{ step: 'explore', description: 'add dark mode', agent: 'claude', model: 'sonnet' }])
   await view.unmount()
 })

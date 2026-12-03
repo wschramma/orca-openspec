@@ -1,7 +1,7 @@
 # openspec-panel Specification
 
 ## Purpose
-An Orca sidebar panel that shows the focused workspace's OpenSpec changes, task progress and specs, and launches agents for the /opsx propose, apply, verify and archive steps.
+An Orca sidebar panel that shows the focused workspace's OpenSpec changes, task progress and specs, and launches agents for the grill, propose, execute phase, close and archive steps.
 
 ## Requirements
 
@@ -55,44 +55,44 @@ The panel SHALL reload its data when the focused workspace changes, when an agen
 - **THEN** no watcher runs and the Refresh button still reloads the panel
 
 ### Requirement: Launch workflow actions
-The plugin SHALL offer New change, Apply, Verify and Archive as palette commands, and New change as a header button.
+The plugin SHALL offer New change, Execute phase, Close and Archive as palette commands, and New change as a header button.
 
 - **New change form:** the New change button SHALL open a form in the panel with:
   - a description text area;
   - an agent picker (claude, codex, gemini, opencode, cursor, copilot), defaulting to the `agent` setting;
-  - Explore, Propose and Cancel buttons.
+  - Grill, Propose and Cancel buttons.
 
-  Explore and Propose SHALL be disabled while the description is empty, and the form SHALL close after a successful launch.
-- **Action bar:** selecting a change SHALL show an action bar with Apply and Verify. When the selected change is Ready to archive, Archive SHALL replace Verify.
+  Grill and Propose SHALL be disabled while the description is empty, and the form SHALL close after a successful launch.
+- **Action bar:** selecting a change SHALL show an action bar with Execute phase and Close. When the selected change is Ready to archive, Archive SHALL replace Close.
 - **Launching:** each action SHALL start an agent in the focused workspace and bring its terminal into view. It SHALL then wait until the terminal is ready for input, polling every 500 ms for up to 30 s, and type the prompt followed by Enter. If readiness is not detected in time, it SHALL send the prompt anyway and log that it timed out.
-- **Agent:** the form's agent is used for Explore and Propose. Other actions SHALL use the `agent` setting (default `claude`).
-- **Model:** when the form's agent is `claude`, the form SHALL show a Model picker (Default, Opus, Sonnet, Haiku) that remembers the last choice. For Explore and Propose with a model other than Default, the plugin SHALL type `/model <model>` once the agent is ready, wait until it is ready again, then type the OpenSpec command. Default, other agents, and Apply/Verify/Archive SHALL send no `/model` command.
+- **Agent:** the form's agent is used for Grill and Propose. Other actions SHALL use the `agent` setting (default `claude`).
+- **Model:** when the form's agent is `claude`, the form SHALL show a Model picker (Default, Opus, Sonnet, Haiku) that remembers the last choice. For Grill and Propose with a model other than Default, the plugin SHALL type `/model <model>` once the agent is ready, wait until it is ready again, then type the OpenSpec command. Default, other agents, and Execute phase/Close/Archive SHALL send no `/model` command.
 - **Prompt format** follows the `commandStyle` setting:
-  - `skill` (default): `/openspec-explore <description>`, `/openspec-propose <description>`, `/openspec-apply-change <change>`, `/openspec-verify-change <change>` or `/openspec-archive-change <change>`;
+  - `skill` (default): `/grill-with-docs <description>`, `/propose-change <description>`, `/execute-phase <change>`, `/close-change <change>` or `/openspec-archive-change <change>`;
   - `opsx`: `/opsx:explore`, `/opsx:propose`, `/opsx:apply`, `/opsx:verify` or `/opsx:archive`, followed by the description or change.
 
-#### Scenario: Explore from the form
-- **WHEN** the user presses New change, types "add dark mode", picks `codex` and presses Explore
-- **THEN** a `codex` agent starts in the focused workspace, its terminal is shown, and it receives `/openspec-explore add dark mode` followed by Enter
+#### Scenario: Grill from the form
+- **WHEN** the user presses New change, types "add dark mode", picks `codex` and presses Grill
+- **THEN** a `codex` agent starts in the focused workspace, its terminal is shown, and it receives `/grill-with-docs add dark mode` followed by Enter
 
 #### Scenario: New change
 - **WHEN** the user presses New change
-- **THEN** the description form opens and no agent starts until Explore or Propose is pressed
+- **THEN** the description form opens and no agent starts until Grill or Propose is pressed
 
 #### Scenario: Empty description
 - **WHEN** the form is open and the description is empty
-- **THEN** Explore and Propose are disabled
+- **THEN** Grill and Propose are disabled
 
 #### Scenario: Cancel
 - **WHEN** the user presses Cancel
 - **THEN** the form closes and no agent starts
 
-#### Scenario: Apply a change
-- **WHEN** the user selects `add-auth` and presses Apply with the default command style
-- **THEN** an agent starts, its terminal is shown, and it receives `/openspec-apply-change add-auth`
+#### Scenario: Execute a phase
+- **WHEN** the user selects `add-auth` and presses Execute phase with the default command style
+- **THEN** an agent starts, its terminal is shown, and it receives `/execute-phase add-auth`
 
 #### Scenario: opsx command style
-- **WHEN** `commandStyle` is `opsx` and the user presses Apply on `add-auth`
+- **WHEN** `commandStyle` is `opsx` and the user presses Execute phase on `add-auth`
 - **THEN** the agent receives `/opsx:apply add-auth`
 
 #### Scenario: Agent never looks ready
@@ -101,19 +101,19 @@ The plugin SHALL offer New change, Apply, Verify and Archive as palette commands
 
 #### Scenario: Archive only when ready
 - **WHEN** the selected change has 3 of 5 tasks checked
-- **THEN** the action bar shows Apply and Verify and no Archive button
+- **THEN** the action bar shows Execute phase and Close and no Archive button
 
 #### Scenario: Ready change
 - **WHEN** the selected change has all tasks checked
-- **THEN** the action bar shows Apply and Archive, and pressing Archive starts an agent with the archive command for that change
+- **THEN** the action bar shows Execute phase and Archive, and pressing Archive starts an agent with the archive command for that change
 
 #### Scenario: Palette command with several changes
-- **WHEN** the user runs the palette command "OpenSpec: Apply change" and more than one change is active
+- **WHEN** the user runs the palette command "OpenSpec: Execute phase" and more than one change is active
 - **THEN** the change selected in the panel is used, or a notification asks the user to select one in the panel
 
 #### Scenario: Pick a Claude model
-- **WHEN** the user picks agent `claude`, model Sonnet, types "add dark mode" and presses Explore
-- **THEN** the agent receives `/model sonnet`, and after it is ready again, `/openspec-explore add dark mode`
+- **WHEN** the user picks agent `claude`, model Sonnet, types "add dark mode" and presses Grill
+- **THEN** the agent receives `/model sonnet`, and after it is ready again, `/grill-with-docs add dark mode`
 
 #### Scenario: No model for other agents
 - **WHEN** the selected agent is `codex`
@@ -238,8 +238,8 @@ The board tab SHALL show the focused workspace's changes in five columns: Planni
   - the change's date: `created` from `.openspec.yaml`, or the date prefix of an archived folder;
   - the next unchecked task, when one exists.
 - **Quick actions:** hovering an active card SHALL show quick actions that launch agents as the panel does:
-  - Apply on Planning and Not started cards;
-  - Apply and Verify on In progress cards;
+  - Execute phase on Planning and Not started cards;
+  - Execute phase and Close on In progress cards;
   - Archive on Ready to archive cards.
 
   Archived cards SHALL have no quick actions.
@@ -266,7 +266,7 @@ The board tab SHALL show the focused workspace's changes in five columns: Planni
 
 #### Scenario: Quick actions by column
 - **WHEN** the user hovers a Ready to archive card
-- **THEN** it shows Archive only, and an In progress card shows Apply and Verify
+- **THEN** it shows Archive only, and an In progress card shows Execute phase and Close
 
 #### Scenario: Archived column
 - **WHEN** the workspace has 100 archived changes
@@ -291,7 +291,7 @@ Clicking a card SHALL open that change's detail page in the board tab.
   `proposal.md` SHALL be selected first.
 - **File view:** the selected file SHALL be shown as rendered markdown, with its path under `openspec/` and an Edit action that opens it in a main-area editor tab. On the `tasks.md` tab, task boxes SHALL be shown as a read-only checklist.
 - **Side column:** a side column SHALL show the workspace (and store, when linked) and the related changes: other active or archived changes with a delta for one of the same specs. Clicking a related change SHALL open its detail page.
-- **Actions on an active change:** Apply, Verify, Explore, Open in editor and Archive. Apply, Verify and Explore SHALL launch the agent at once, with Explore sending `/openspec-explore <change>` in the `skill` style or `/opsx:explore <change>` in the `opsx` style.
+- **Actions on an active change:** Execute phase, Close, Grill, Open in editor and Archive. Execute phase, Close and Grill SHALL launch the agent at once, with Grill sending `/grill-with-docs <change>` in the `skill` style or `/opsx:explore <change>` in the `opsx` style.
 - **Actions on an archived change:** only Open in editor.
 - **Going back:** a Back button, a breadcrumb link, the header title and the Esc key SHALL each return to the board, keeping its filter and scroll position.
 
@@ -311,7 +311,7 @@ File content SHALL be rendered as text and markup only. Content from a file SHAL
 
 #### Scenario: Archived change
 - **WHEN** the user opens an archived change
-- **THEN** its files can be read but no Apply, Verify, Explore or Archive action is shown
+- **THEN** its files can be read but no Execute phase, Close, Grill or Archive action is shown
 
 #### Scenario: Back with Esc
 - **WHEN** the detail page is open and no dialog is open and the user presses Esc
@@ -325,7 +325,7 @@ Clicking a spec in the specs drawer SHALL open its detail page in the board tab.
 - **THEN** the page lists both changes under "Changed by"
 
 ### Requirement: Confirm archive on the board
-Archive on the board, from a card or the detail page, SHALL first show a dialog naming the change and the command it will send. Only its confirm button SHALL launch the agent; Cancel, a click outside the dialog, or Esc SHALL close it and launch nothing. When the change has unfinished tasks, the dialog SHALL say how many. Apply, Verify and Explore on the board, and every action in the sidebar panel, SHALL launch without a dialog.
+Archive on the board, from a card or the detail page, SHALL first show a dialog naming the change and the command it will send. Only its confirm button SHALL launch the agent; Cancel, a click outside the dialog, or Esc SHALL close it and launch nothing. When the change has unfinished tasks, the dialog SHALL say how many. Execute phase, Close and Grill on the board, and every action in the sidebar panel, SHALL launch without a dialog.
 
 #### Scenario: Cancel archive
 - **WHEN** the user presses Archive on a change and then Cancel
@@ -335,9 +335,9 @@ Archive on the board, from a card or the detail page, SHALL first show a dialog 
 - **WHEN** the user presses Archive on a change at 11/12 tasks
 - **THEN** the dialog says 1 of 12 tasks is not done
 
-#### Scenario: Apply does not ask
-- **WHEN** the user presses Apply on the detail page
-- **THEN** an agent starts at once with `/openspec-apply-change <change>`
+#### Scenario: Execute phase does not ask
+- **WHEN** the user presses Execute phase on the detail page
+- **THEN** an agent starts at once with `/execute-phase <change>`
 
 ### Requirement: Board file access stays inside OpenSpec
 Reading or opening a file from the board SHALL be allowed only for paths inside the focused workspace's OpenSpec data root (`openspec/`, or the linked store's root). Paths that resolve outside it, including through `..` or a symlink, SHALL be refused with an error and nothing SHALL be read or opened.

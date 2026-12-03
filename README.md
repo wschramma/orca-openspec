@@ -6,7 +6,7 @@
 
 <p>
 <b>OpenSpec in Orca: your changes and specs in the sidebar, and agents one click away.</b><br>
-An <a href="https://github.com/stablyai/orca">Orca</a> plugin for <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>. It shows a workspace's changes and specs (local or in a shared store), opens a Kanban board, and starts agents to explore, propose, apply, verify and archive changes.
+An <a href="https://github.com/stablyai/orca">Orca</a> plugin for <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>. It shows a workspace's changes and specs (local or in a shared store), opens a Kanban board, and starts agents to grill, propose, execute phases, close and archive changes.
 </p>
 
 <p>
@@ -52,11 +52,11 @@ Orca shows the access the plugin asks for ([below](#permissions-and-settings)) a
 - **Changes tab:** every active change in `openspec/changes/` as a compact row with a status (Planning, Not started, In progress, Ready to archive), a progress bar and the checked/total task count from its `tasks.md`. Filter by name, and narrow by status (All / In progress / Done) with the dropdown next to the filter box.
 - **Specs tab:** every capability under `openspec/specs/`, including nested ones such as `billing/invoices`, with a name filter. Specs show in a table that loads 40 at a time as you scroll, so stores with hundreds of specs stay quick. The filter still searches all of them.
 - **Actions:**
-  - **+** (New change) in the header opens a form. Describe the change, pick an agent (claude, codex, gemini, opencode, cursor or copilot), then press **Explore** (`/openspec-explore <description>`) or **Propose** (`/openspec-propose <description>`). With **claude**, you can also pick a **Model** (Default, Opus, Sonnet or Haiku): the plugin types `/model <name>` before the command.
+  - **+** (New change) in the header opens a form. Describe the change, pick an agent (claude, codex, gemini, opencode, cursor or copilot), then press **Grill** (`/grill-with-docs <description>`) or **Propose** (`/propose-change <description>`). With **claude**, you can also pick a **Model** (Default, Opus, Sonnet or Haiku): the plugin types `/model <name>` before the command.
   - Every action opens the agent's terminal where you can see it. The plugin waits until the agent is ready, then types the command for you.
-  - Selecting a change shows **Apply** and **Verify**. Once every task is done, **Archive** replaces Verify.
-  - Apply, Verify and Archive start an agent in the current workspace with the matching OpenSpec command for the change: `/openspec-apply-change <change>`, `/openspec-verify-change <change>` or `/openspec-archive-change <change>`. If your agent has `/opsx:*` commands instead, set **Command style** to OPSX.
-- **Palette commands:** `OpenSpec: New change`, `Apply change`, `Verify change`, `Archive change` and `Refresh panel`. Apply, Verify and Archive use the change selected in the panel, or the only change if there is just one.
+  - Selecting a change shows **Execute phase** and **Close**. Once every task is done, **Archive** replaces Close.
+  - Execute phase, Close and Archive start an agent in the current workspace with the matching OpenSpec command for the change: `/execute-phase <change>`, `/close-change <change>` or `/openspec-archive-change <change>`. If your agent has `/opsx:*` commands instead, set **Command style** to OPSX.
+- **Palette commands:** `OpenSpec: New change`, `Execute phase`, `Close change`, `Archive change` and `Refresh panel`. Execute phase, Close and Archive use the change selected in the panel, or the only change if there is just one.
 - **Auto-refresh:** the panel updates about 300 ms after files in `openspec/` change, when you switch workspace, and when an agent the plugin started finishes.
 - **Init OpenSpec:** in a workspace without an `openspec/` folder, a button opens a terminal running `openspec init`.
 
@@ -70,10 +70,10 @@ Orca shows the access the plugin asks for ([below](#permissions-and-settings)) a
 
 - **Board tab:** "OpenSpec: Open board" (palette) or the board button in the panel header opens a full-size Kanban board in the main area.
   - Columns: Planning, Not started, In progress, Ready to archive and Archived. Archived starts collapsed and loads 40 changes at a time as you scroll.
-  - Cards show the first sentence of the proposal's Why, progress, the date and the next task. Hover a card for quick actions: Apply, Verify, or Archive once it's ready.
+  - Cards show the first sentence of the proposal's Why, progress, the date and the next task. Hover a card for quick actions: Execute phase, Close, or Archive once it's ready.
   - **Click a card** to open the change: its status and progress, the specs it touches, and tabs for `proposal.md`, `design.md`, `tasks.md`, any other notes in the change folder, and each spec delta, shown as formatted text. **Edit ↗** opens the file in Orca's editor. A side box lists related changes (active or archived) that touch the same specs. Archived changes open read-only.
   - **Specs** in the header opens a searchable list; click a spec to read it and see which changes touched it.
-  - Apply, Verify and Explore start at once. **Archive** first asks, shows the command it will send, and warns when tasks are unfinished.
+  - Execute phase, Close and Grill start at once. **Archive** first asks, shows the command it will send, and warns when tasks are unfinished.
   - Go back with **← Board**, the breadcrumb, the title, or Esc.
   - It's backed by `openspec/board.openspec`, which is created on first open and added to `openspec/.gitignore`.
 
@@ -128,7 +128,7 @@ The plugin runs a Node worker with your user account's access. It asks for:
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | Agent | `claude` | Agent CLI launched for OpenSpec commands |
-| Command style | Skill commands | `/openspec-propose`, `/openspec-apply-change <change>`, … (what `openspec init` installs for Claude Code), or OPSX: `/opsx:propose`, `/opsx:apply <change>`, … |
+| Command style | Skill commands | `/propose-change`, `/execute-phase <change>`, … (the pipeline skills), or OPSX: `/opsx:propose`, `/opsx:apply <change>`, … |
 
 ## Limitations
 
